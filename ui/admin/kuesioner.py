@@ -13,7 +13,7 @@ MENU = (
     ("dashboard", "Dashboard"),
     ("mahasiswa", "Data Mahasiswa"),
     ("kuesioner", "Data Kuesioner"),
-    ("kriteria", "Kriteria & Subkriteria"),
+    ("kriteria", "Kriteria & Pertanyaan"),
     ("hasil", "Hasil Penilaian"),
     ("ranking", "Ranking Risiko"),
     ("laporan", "Laporan"),

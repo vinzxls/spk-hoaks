@@ -74,7 +74,7 @@ class KuesionerPage(HalamanBase):
             kartu.pack(fill="x", padx=20, pady=(0, 6))
 
             tk.Label(
-                kartu, text=f"{sub['kode_sub']}  {sub['nama_subkriteria']}",
+                kartu, text=f"{sub['kode_sub'].replace('SK', 'P', 1)}  {sub['nama_subkriteria']}",
                 bg=tema.CARD, fg=tema.TEXT,
                 font=(tema.FONT_FAMILY, 10, "bold"), anchor="w",
                 wraplength=540, justify="left",

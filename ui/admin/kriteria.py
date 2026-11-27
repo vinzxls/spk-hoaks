@@ -14,7 +14,7 @@ MENU = (
     ("dashboard", "Dashboard"),
     ("mahasiswa", "Data Mahasiswa"),
     ("kuesioner", "Data Kuesioner"),
-    ("kriteria", "Kriteria & Subkriteria"),
+    ("kriteria", "Kriteria & Pertanyaan"),
     ("hasil", "Hasil Penilaian"),
     ("ranking", "Ranking Risiko"),
     ("laporan", "Laporan"),
@@ -25,12 +25,12 @@ KOLOM_KRITERIA = (
     ("no", "No"),
     ("kode_kriteria", "Kode"),
     ("nama_kriteria", "Nama Kriteria"),
-    ("jumlah", "Jumlah Subkriteria"),
+    ("jumlah", "Jumlah Pertanyaan"),
 )
 
 KOLOM_SUB = (
     ("kode_sub", "Kode"),
-    ("nama_subkriteria", "Nama Subkriteria"),
+    ("nama_subkriteria", "Nama Pertanyaan"),
 )
 
 
@@ -39,7 +39,7 @@ class KriteriaPage(HalamanBase):
         super().__init__(
             parent,
             judul="Kriteria & Subkriteria",
-            sub_judul="Kelola kriteria dan subkriteria penelitian",
+            sub_judul="Kelola kriteria dan Pertanyaan",
             menu=MENU,
             on_pilih=on_pilih,
         )
@@ -88,7 +88,7 @@ class KriteriaPage(HalamanBase):
                          highlightthickness=1)
         kanan.pack(side="left", fill="both", expand=True, padx=(12, 0))
         self._judul_sub = tk.Label(
-            kanan, text="Subkriteria", bg=tema.CARD, fg=tema.TEXT,
+            kanan, text="Pertanyaan", bg=tema.CARD, fg=tema.TEXT,
             font=(tema.FONT_FAMILY, 12, "bold"), anchor="w")
         self._judul_sub.pack(fill="x", padx=16, pady=(14, 8))
         self._tabel_sub = DataTable(
@@ -97,7 +97,7 @@ class KriteriaPage(HalamanBase):
         self._tabel_sub.tree.bind("<Double-1>", lambda _e: self._edit_sub())
         baris_kanan = tk.Frame(kanan, bg=tema.CARD)
         baris_kanan.pack(fill="x", padx=16, pady=(0, 14))
-        ttk.Button(baris_kanan, text="Tambah Subkriteria",
+        ttk.Button(baris_kanan, text="Tambah Pertanyaan",
                    style="Primary.TButton",
                    command=self._tambah_sub).pack(side="left", padx=(0, 6))
         ttk.Button(baris_kanan, text="Edit", style="Secondary.TButton",
@@ -144,12 +144,12 @@ class KriteriaPage(HalamanBase):
 
     def _muat_sub(self) -> None:
         if not self._kriteria_terpilih:
-            self._judul_sub.config(text="Subkriteria")
+            self._judul_sub.config(text="Pertanyaan")
             self._tabel_sub.set_kosong("Pilih kriteria di panel kiri.")
             return
         k = self._kriteria_terpilih
         self._judul_sub.config(
-            text=f"Subkriteria — {k['kode_kriteria']} {k['nama_kriteria']}")
+            text=f"Pertanyaan — {k['kode_kriteria']} {k['nama_kriteria']}")
         try:
             semua = L.ambil_kriteria_dengan_sub()
         except Exception as exc:
@@ -159,10 +159,10 @@ class KriteriaPage(HalamanBase):
             (x for x in semua if x["id_kriteria"] == k["id_kriteria"]), None)
         subs = saat_ini["subkriteria"] if saat_ini else []
         if not subs:
-            self._tabel_sub.set_kosong("Belum ada subkriteria.")
+            self._tabel_sub.set_kosong("Belum ada pertanyaan.")
             return
         self._tabel_sub.isi([
-            {"kode_sub": s["kode_sub"], "nama_subkriteria": s["nama_subkriteria"]}
+            {"kode_sub": s["kode_sub"].replace("SK", "P", 1), "nama_subkriteria": s["nama_subkriteria"]}
             for s in subs
         ])
 
@@ -303,7 +303,7 @@ class KriteriaPage(HalamanBase):
         if not kode:
             return None
         semua = L.ambil_semua_subkriteria()
-        return next((s for s in semua if s["kode_sub"] == kode), None)
+        return next((s for s in semua if s["kode_sub"].replace("SK", "P", 1) == kode), None)
 
     def _pilih_sub(self, _baris: dict) -> None:
         pass
@@ -312,10 +312,10 @@ class KriteriaPage(HalamanBase):
         s = self._sub_terpilih()
         if s is None:
             messagebox.showinfo(
-                "Pilih subkriteria",
-                "Pilih subkriteria yang akan diedit.", parent=self)
+                "Pilih pertanyaan",
+                "Pilih pertanyaan yang akan diedit.", parent=self)
             return
-        v = self._dialog_nama("Edit Subkriteria", s["nama_subkriteria"])
+        v = self._dialog_nama("Edit Pertanyaan", s["nama_subkriteria"])
         if not v or v == s["nama_subkriteria"]:
             return
         try:
@@ -329,13 +329,13 @@ class KriteriaPage(HalamanBase):
         s = self._sub_terpilih()
         if s is None:
             messagebox.showinfo(
-                "Pilih subkriteria",
-                "Pilih subkriteria yang akan dihapus.", parent=self)
+                "Pilih pertanyaan",
+                "Pilih pertanyaan yang akan dihapus.", parent=self)
             return
         if not messagebox.askyesno(
             "Konfirmasi Hapus",
-            f"Hapus subkriteria '{s['kode_sub']} {s['nama_subkriteria']}'?\n"
-            "Jawaban mahasiswa pada subkriteria ini juga terhapus.",
+            f"Hapus pertanyaan '{s['kode_sub'].replace('SK', 'P', 1)} {s['nama_subkriteria']}'?\n"
+            "Jawaban mahasiswa pada pertanyaan ini juga terhapus.",
             parent=self,
         ):
             return
