@@ -40,7 +40,7 @@ class KriteriaPage(HalamanBase):
         super().__init__(
             parent,
             judul="Kriteria & Subkriteria",
-            sub_judul="Kelola kriteria dan subkriteria penelitian",
+            sub_judul="Kelola kriteria dan Pertanyaan",
             menu=MENU,
             on_pilih=on_pilih,
         )
@@ -335,7 +335,7 @@ class KriteriaPage(HalamanBase):
             return
         if not messagebox.askyesno(
             "Konfirmasi Hapus",
-            f"Hapus subkriteria '{s['kode_sub']} {s['nama_subkriteria']}'?\n"
+            f"Hapus pertanyaan '{s['kode_sub'].replace('SK', 'P', 1)} {s['nama_subkriteria']}'?\n"
             "Jawaban mahasiswa pada subkriteria ini juga terhapus.",
             parent=self,
         ):
