@@ -14,6 +14,7 @@ MENU = (
     ("mahasiswa", "Data Mahasiswa"),
     ("kuesioner", "Data Kuesioner"),
     ("kriteria", "Kriteria & Subkriteria"),
+    ("fahp", "Perhitungan FAHP"),
     ("hasil", "Hasil Penilaian"),
     ("ranking", "Ranking Risiko"),
     ("laporan", "Laporan"),

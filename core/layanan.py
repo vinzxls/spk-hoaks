@@ -14,7 +14,14 @@ from typing import Any, Mapping, Sequence
 
 import config
 from core import risiko as m_risiko
-from core.fahp import METODE_FEA, hitung_bobot_fahp
+from core.fahp import (
+    METODE_FEA,
+    hitung_bobot_fahp,
+    fuzzify_matrix,
+    synthetic_extent,
+    degree_of_possibility,
+    priority_vector,
+)
 from db.connection import execute, execute_many, query_all, query_one
 
 logger = logging.getLogger(__name__)
@@ -247,6 +254,31 @@ def ambil_bobot_tersimpan() -> dict[str, float]:
     if rows:
         return {r["kode_kriteria"]: _f(r["bobot"]) for r in rows}
     return jalankan_fahp()
+
+def ambil_rincian_fahp() -> dict[str, Any]:
+    """Semua tahap perhitungan FAHP untuk ditampilkan di UI (read-only)."""
+    kode, matriks = ambil_matriks_pairwise()
+    if not kode:
+        return {}
+    n = len(kode)
+    fuzzy = fuzzify_matrix(matriks)                       # Tahap 1: TFN
+    se = synthetic_extent(fuzzy)                          # Tahap 2: synthetic extent
+    poss = [
+        [1.0 if i == j else degree_of_possibility(se[i], se[j]) for j in range(n)]
+        for i in range(n)
+    ]                                                     # Tahap 3: degree of possibility
+    d = priority_vector(poss)                             # Tahap 4: nilai vektor
+    hasil = hitung_bobot_fahp(matriks, METODE_FAHP)       # Tahap 5: bobot akhir
+    return {
+        "kode": kode,
+        "matriks": matriks,
+        "fuzzy": fuzzy,
+        "se": se,
+        "poss": poss,
+        "priority": d,
+        "bobot": hasil.bobot,
+        "warnings": hasil.warnings,
+    }
 
 
 # ════════════════════════════════════════════════════════════

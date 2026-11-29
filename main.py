@@ -20,6 +20,7 @@ from ui.admin.dashboard import DashboardPage
 from ui.admin.mahasiswa import MahasiswaPage
 from ui.admin.kuesioner import KuesionerPage as AdminKuesionerPage
 from ui.admin.kriteria import KriteriaPage
+from ui.admin.fahp import FahpPage
 from ui.admin.hasil import HasilPage
 from ui.admin.ranking import RankingPage
 from ui.admin.laporan import LaporanPage
@@ -33,6 +34,7 @@ KLS_ADMIN = {
     "mahasiswa": MahasiswaPage,
     "kuesioner": AdminKuesionerPage,
     "kriteria": KriteriaPage,
+    "fahp": FahpPage,
     "hasil": HasilPage,
     "ranking": RankingPage,
     "laporan": LaporanPage,
