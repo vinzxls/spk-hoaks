@@ -294,6 +294,27 @@ def ambil_konsistensi_matriks() -> dict[str, Any]:
         "bobot": dict(zip(kode, hasil.bobot)),
     }
 
+def simpan_matriks_pairwise(pasangan: dict[tuple[str, str], float]) -> None:
+    """Simpan perbandingan berpasangan (satu transaksi).
+
+    pasangan[(Ki, Kj)] = nilai Saaty untuk i < j. Diagonal (1) dan kebalikan
+    diisi otomatis. Bobot lama dikosongkan agar dihitung ulang dari matriks baru.
+    """
+    from db.connection import get_cursor
+
+    kode = sorted({k for pair in pasangan for k in pair})
+    baris = [(k, k, 1.0) for k in kode]
+    for (a, b), x in pasangan.items():
+        baris.append((a, b, round(x, 3)))
+        baris.append((b, a, round(1.0 / x, 3)))
+    with get_cursor() as cur:
+        cur.execute("DELETE FROM matriks_perbandingan")
+        cur.executemany(
+            "INSERT INTO matriks_perbandingan (kode_baris, kode_kolom, nilai) "
+            "VALUES (%s,%s,%s)",
+            baris,
+        )
+        cur.execute("DELETE FROM bobot_fahp")
 
 # ════════════════════════════════════════════════════════════
 # KUESIONER MAHASISWA

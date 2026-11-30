@@ -58,17 +58,11 @@ class MatriksDialog(tk.Toplevel):
 
         f = tk.Frame(self, bg=tema.CARD, padx=24, pady=18)
         f.pack(fill="both", expand=True)
-        tk.Label(f, text="Edit Perbandingan Berpasangan", bg=tema.CARD,
-                 fg=tema.TEXT, font=(tema.FONT_FAMILY, 13, "bold"),
-                 anchor="w").pack(fill="x")
         tk.Label(
-            f, bg=tema.CARD, fg=tema.TEXT_MUTED, justify="left", anchor="w",
-            font=(tema.FONT_FAMILY, 10),
-            text=("Isi sesuai Tabel Isian dosen. Nilai 1-9: Kriteria A lebih penting "
-                  "dari B.\nNilai 1/9 sampai 1/2: Kriteria B lebih penting dari A. "
-                  "Kebalikannya terisi otomatis."),
-        ).pack(fill="x", pady=(2, 10))
-
+            f, text="Edit Perbandingan Berpasangan", bg=tema.CARD, fg=tema.TEXT,
+            font=(tema.FONT_FAMILY, 13, "bold"), anchor="w",
+        ).pack(fill="x", pady=(0, 10))
+        
         grid = tk.Frame(f, bg=tema.CARD)
         grid.pack(fill="x")
         for c, judul in enumerate(("No", "Kriteria A", "Kriteria B", "Nilai (1-9)")):

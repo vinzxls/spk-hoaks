@@ -3,32 +3,27 @@
 from __future__ import annotations
 
 import tkinter as tk
+from tkinter import messagebox, ttk
 
 import ui.theme as tema
 from core import layanan as L
 from core.fahp import BATAS_CR
+from ui.admin.matriks_dialog import MatriksDialog, format_nilai
 from ui.widgets import DataTable
-
-
-def format_nilai(x: float) -> str:
-    if abs(x - 1.0) < 1e-9:
-        return "1"
-    if x > 1.0:
-        return f"{x:g}"
-    kebalikan = 1.0 / x
-    if abs(kebalikan - round(kebalikan)) < 0.01:
-        return f"1/{round(kebalikan)}"
-    return f"{x:.3f}"
 
 
 class MatriksPanel(tk.Frame):
     def __init__(self, parent: tk.Misc) -> None:
         super().__init__(parent, bg=tema.CARD,
                          highlightbackground=tema.BORDER, highlightthickness=1)
-        tk.Label(self, text="Matriks Perbandingan Berpasangan & Uji Konsistensi",
+        kepala = tk.Frame(self, bg=tema.CARD)
+        kepala.pack(fill="x", padx=16, pady=(14, 2))
+        tk.Label(kepala, text="Matriks Perbandingan Berpasangan & Uji Konsistensi",
                  bg=tema.CARD, fg=tema.TEXT,
                  font=(tema.FONT_FAMILY, 12, "bold"),
-                 anchor="w").pack(fill="x", padx=16, pady=(14, 2))
+                 anchor="w").pack(side="left")
+        ttk.Button(kepala, text="Edit Matriks", style="Primary.TButton",
+                   command=self._edit).pack(side="right")
         self._wadah = tk.Frame(self, bg=tema.CARD)
         self._wadah.pack(fill="x", padx=16, pady=(8, 8))
         self._ringkasan = tk.Label(
@@ -39,6 +34,19 @@ class MatriksPanel(tk.Frame):
             self, text="", bg=tema.CARD, fg=tema.TEXT,
             font=(tema.FONT_FAMILY, 11, "bold"), padx=10, pady=6)
         self._status.pack(anchor="w", padx=16, pady=(0, 14))
+
+    def _edit(self) -> None:
+        try:
+            data = L.ambil_konsistensi_matriks()
+        except Exception as exc:
+            messagebox.showerror("Gagal", str(exc), parent=self)
+            return
+        if not data["kode"]:
+            return
+        dlg = MatriksDialog(self, data)
+        self.wait_window(dlg)
+        if dlg.disimpan:
+            self.refresh()
 
     def refresh(self) -> None:
         for anak in self._wadah.winfo_children():
