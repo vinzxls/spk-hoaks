@@ -17,6 +17,7 @@ from core import risiko as m_risiko
 from core.fahp import (
     METODE_FEA,
     hitung_bobot_fahp,
+    hitung_konsistensi,
     fuzzify_matrix,
     synthetic_extent,
     degree_of_possibility,
@@ -278,6 +279,19 @@ def ambil_rincian_fahp() -> dict[str, Any]:
         "priority": d,
         "bobot": hasil.bobot,
         "warnings": hasil.warnings,
+    }
+
+def ambil_konsistensi_matriks() -> dict[str, Any]:
+    """Matriks perbandingan + uji konsistensi + bobot FAHP (hanya membaca)."""
+    kode, matriks = ambil_matriks_pairwise()
+    if not kode or not matriks:
+        return {"kode": [], "matriks": [], "konsistensi": None, "bobot": {}}
+    hasil = hitung_bobot_fahp(matriks, METODE_FAHP)
+    return {
+        "kode": kode,
+        "matriks": matriks,
+        "konsistensi": hitung_konsistensi(matriks),
+        "bobot": dict(zip(kode, hasil.bobot)),
     }
 
 

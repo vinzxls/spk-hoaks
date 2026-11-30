@@ -9,6 +9,8 @@ from tkinter import ttk
 import ui.theme as tema
 from core import layanan as L
 from ui.widgets import DataTable, HalamanBase, SearchBox
+from ui.admin.matriks_panel import MatriksPanel
+
 
 MENU = (
     ("dashboard", "Dashboard"),
@@ -105,10 +107,13 @@ class KriteriaPage(HalamanBase):
                    command=self._edit_sub).pack(side="left", padx=(0, 6))
         ttk.Button(baris_kanan, text="Hapus", style="Danger.TButton",
                    command=self._hapus_sub).pack(side="left")
+        self._panel_matriks = MatriksPanel(self.konten)
+        self._panel_matriks.pack(fill="x", padx=20, pady=(0, 20))
 
     # ── Data ────────────────────────────────────────────────
     def refresh(self) -> None:
         self._muat_kriteria()
+        self._panel_matriks.refresh()
 
     def _muat_kriteria(self) -> None:
         try:
