@@ -281,3 +281,42 @@ def hitung_bobot_fahp(
         metode=METODE_FEA,
         warnings=warnings,
     )
+# ── Uji konsistensi (CR) ──────────────────────────────────────
+#: Random Index Saaty untuk n = 1..15.
+RI_SAATY: dict[int, float] = {
+    1: 0.00, 2: 0.00, 3: 0.58, 4: 0.90, 5: 1.12, 6: 1.24, 7: 1.32,
+    8: 1.41, 9: 1.45, 10: 1.49, 11: 1.51, 12: 1.48, 13: 1.56,
+    14: 1.57, 15: 1.59,
+}
+BATAS_CR = 0.10
+
+
+def hitung_konsistensi(matriks: Sequence[Sequence[float]]) -> dict[str, float | bool]:
+    """Hitung lambda_max, CI, RI, CR pada matriks crisp (skala Saaty).
+
+    CI = (lambda_max - n) / (n - 1);  CR = CI / RI;  konsisten bila CR <= 0.10.
+    """
+    n = _validasi_matriks(matriks)
+    if n not in RI_SAATY:
+        raise FuzzyAhpError(f"Tabel RI Saaty hanya tersedia untuk n = 1..15 (n = {n}).")
+
+    # Eigenvector utama dengan power iteration.
+    v = [1.0 / n] * n
+    for _ in range(20000):
+        w = [sum(matriks[i][j] * v[j] for j in range(n)) for i in range(n)]
+        s = sum(w)
+        w = [x / s for x in w]
+        selisih = max(abs(w[i] - v[i]) for i in range(n))
+        v = w
+        if selisih < 1e-13:
+            break
+    aw = [sum(matriks[i][j] * v[j] for j in range(n)) for i in range(n)]
+    lambda_max = sum(aw[i] / v[i] for i in range(n)) / n
+
+    ci = max((lambda_max - n) / (n - 1), 0.0) if n > 1 else 0.0
+    ri = RI_SAATY[n]
+    cr = ci / ri if ri > 0 else 0.0
+    return {
+        "lambda_max": lambda_max, "ci": ci, "ri": ri, "cr": cr,
+        "konsisten": cr <= BATAS_CR + 1e-12,
+    }
